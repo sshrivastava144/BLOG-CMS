@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - Blog CMS{% endblock %}
+
+{% block content %}
+<article class="mb-5">
+    <header class="mb-4">
+        <h1>{{ post.title }}</h1>
+        <div class="text-muted mb-3">
+            <i class="fas fa-user"></i> By {{ post.author.username }} |
+            <i class="fas fa-calendar"></i> {{ post.published_at|date:"F d, Y" }} |
+            <i class="fas fa-folder"></i> 
+            <a href="{{ post.category.get_absolute_url }}" class="text-decoration-none">
+                {{ post.category.name }}
+            </a>
+        </div>
+        {% if post.tags.all %}
+            <div class="mb-3">
+                {% for tag in post.tags.all %}
+                    <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </header>
+
+    {% if post.featured_image %}
+        <img src="{{ post.featured_image.url }}" class="img-fluid mb-4" alt="{{ post.title }}">
+    {% endif %}
+
+    <div class="post-content">
+        {{ post.content|safe }}
+    </div>
+</article>
+
+<!-- Comments Section -->
+<section class="comments-section">
+    <h3>Comments ({{ comments.count }})</h3>
+    
+    {% if user.is_authenticated %}
+        <form method="post" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                {{ comment_form.content }}
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-comment"></i> Post Comment
+            </button>
+        </form>
+    {% else %}
+        <div class="alert alert-info">
+            <a href="{% url 'login' %}">Login</a> to post a comment.
+        </div>
+    {% endif %}
+
+    {% for comment in comments %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="card-title">{{ comment.author.username }}</h6>
+                    <small class="text-muted">{{ comment.created_at|date:"M d, Y g:i A" }}</small>
+                </div>
+                <p class="card-text">{{ comment.content|linebreaks }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">No comments yet. Be the first to comment!</p>
+    {% endfor %}
+</section>
+{% endblock %}
